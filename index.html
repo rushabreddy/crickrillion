@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b17">
+<title>Crickrillion — Cricket knowledge, tested</title>
+<style>
+:root{--bg:#101b17;--panel:#192720;--panel2:#21342a;--line:#34483b;--text:#f2f5ef;--muted:#a8b7aa;--lime:#c6f36b;--gold:#f4c76b;--red:#ff8278}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#294737 0%,var(--bg) 55%);color:var(--text);font:16px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:28px 18px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:13px;letter-spacing:.22em;font-weight:900;color:var(--lime)}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+h1{font-size:clamp(36px,8vw,60px);line-height:.98;letter-spacing:-.055em;margin:35px 0 10px}.sub{color:var(--muted);margin:0 0 26px}.scorebar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}.stat,.game,.tierbox{background:rgba(25,39,32,.92);border:1px solid var(--line);border-radius:18px}.stat{padding:15px 18px}.stat small{display:block;color:var(--muted);font-size:11px;letter-spacing:.13em;text-transform:uppercase}.stat strong{font-size:29px;letter-spacing:-.04em}.game{padding:clamp(18px,4vw,28px)}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--lime);font-weight:800;text-transform:uppercase}.question{font-size:clamp(22px,4.5vw,32px);line-height:1.2;letter-spacing:-.03em;margin:12px 0 20px}.hint{color:var(--muted);font-size:13px;margin:-10px 0 18px}.answerrow{display:flex;gap:9px}.answerrow input{min-width:0;flex:1;background:#0e1712;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px 15px;font:inherit;outline:none}.answerrow input:focus{border-color:var(--lime)}button{border:0;border-radius:12px;background:var(--lime);color:#152016;padding:13px 18px;font-weight:850;font-size:14px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.feedback{margin-top:16px;border-radius:13px;padding:14px 16px;background:#101a14;border:1px solid var(--line)}.feedback.good{border-color:#6d9947}.feedback.bad{border-color:#a64e49}.feedback strong{display:block;font-size:20px}.feedback p{margin:4px 0 0;color:var(--muted);font-size:13px}.tiers{margin-top:24px}.tiers h2{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.tiergrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tier{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px}.tier b{display:block;color:var(--lime);font-size:19px}.tier span{font-size:11px;color:var(--muted)}.foot{margin-top:25px;color:var(--muted);font-size:11px}.hidden{display:none!important}
+@media(max-width:520px){.answerrow{flex-direction:column}.answerrow button{width:100%}.tiergrid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><div class="brand">CRICKRILLION</div><div class="tag">A cricket knowledge game</div></div>
+  <h1>How deep does<br>your cricket knowledge go?</h1>
+  <p class="sub">Seven questions. Six scoring tiers. One shot at going out of the park.</p>
+  <section class="scorebar">
+    <div class="stat"><small>Round</small><strong id="round">1 / 7</strong></div>
+    <div class="stat"><small>Total score</small><strong id="score">0</strong><span style="color:var(--muted)"> / 700</span></div>
+  </section>
+  <section class="game">
+    <div class="eyebrow" id="category">Cricket history</div>
+    <div class="question" id="question">Which country won the first men's Cricket World Cup in 1975?</div>
+    <p class="hint">Enter one answer. Answers are checked against the accepted answer list.</p>
+    <div class="answerrow"><input id="answer" autocomplete="off" placeholder="Type your answer…" aria-label="Your answer"><button id="submit">Play answer</button></div>
+    <div id="feedback" class="feedback hidden" role="status"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:13px"><button id="next" class="secondary hidden">Next question →</button></div>
+  </section>
+  <section class="tiers"><h2>Scoring</h2><div class="tiergrid" id="tiers"></div></section>
+  <p class="foot">Prototype question bank. The tier assigned to each accepted answer is editorial, not a measured population rarity. Expand and verify the question bank before publishing as a competitive daily game.</p>
+</main>
+<script>
+const TIERS=[
+ {points:10,name:"Dot Ball"},{points:15,name:"Leg Bye"},{points:30,name:"Single"},
+ {points:60,name:"Double"},{points:85,name:"Four"},{points:100,name:"Out of the Park"}
+];
+// Keep answers normalised; add verified aliases where appropriate.
+const QUESTIONS=[
+ {category:"World Cup history",q:"Which country won the first men's Cricket World Cup in 1975?",answers:[
+  {a:"West Indies",aliases:["windies"],points:100},
+  {a:"Australia",aliases:[],points:85},
+  {a:"England",aliases:[],points:60},
+  {a:"India",aliases:[],points:30},
+  {a:"Pakistan",aliases:[],points:15},
+  {a:"New Zealand",aliases:["nz"],points:10}
+ ]},
+ {category:"Cricket grounds",q:"Name a cricket ground that has hosted an international Test match.",answers:[
+  {a:"Lord's",aliases:["lords","lords cricket ground"],points:100},
+  {a:"The Oval",aliases:["oval"],points:85},
+  {a:"Eden Gardens",aliases:[],points:60},
+  {a:"MCG",aliases:["melbourne cricket ground"],points:30},
+  {a:"Wankhede Stadium",aliases:["wankhede"],points:15},
+  {a:"Galle International Stadium",aliases:["galle"],points:10}
+ ]},
+ {category:"Cricket laws",q:"Name a way a batter can be dismissed.",answers:[
+  {a:"Handled the ball",aliases:[],points:100},
+  {a:"Hit the ball twice",aliases:[],points:85},
+  {a:"Obstructing the field",aliases:[],points:60},
+  {a:"Stumped",aliases:["stumping"],points:30},
+  {a:"Run out",aliases:["runout"],points:15},
+  {a:"Bowled",aliases:[],points:10}
+ ]},
+ {category:"Formats",q:"Name a recognised format or form of cricket.",answers:[
+  {a:"The Hundred",aliases:["hundred"],points:100},
+  {a:"T10",aliases:["ten10"],points:85},
+  {a:"Test cricket",aliases:["tests"],points:60},
+  {a:"One Day International",aliases:["odi","one day internationals"],points:30},
+  {a:"Twenty20",aliases:["t20"],points:15},
+  {a:"First-class cricket",aliases:["first class"],points:10}
+ ]},
+ {category:"International cricket",q:"Name a country that has played men's Test cricket.",answers:[
+  {a:"Afghanistan",aliases:[],points:100},
+  {a:"Ireland",aliases:[],points:85},
+  {a:"Bangladesh",aliases:[],points:60},
+  {a:"Zimbabwe",aliases:[],points:30},
+  {a:"South Africa",aliases:[],points:15},
+  {a:"Sri Lanka",aliases:[],points:10}
+ ]},
+ {category:"Equipment",q:"Name a piece of equipment used by a batter.",answers:[
+  {a:"Thigh guard",aliases:["thigh pad"],points:100},
+  {a:"Arm guard",aliases:[],points:85},
+  {a:"Abdominal guard",aliases:["box","voice protector"],points:60},
+  {a:"Batting gloves",aliases:["gloves"],points:30},
+  {a:"Helmet",aliases:[],points:15},
+  {a:"Cricket bat",aliases:["bat"],points:10}
+ ]},
+ {category:"Fielding positions",q:"Name a recognised fielding position.",answers:[
+  {a:"Silly mid-off",aliases:["silly mid off"],points:100},
+  {a:"Deep backward square leg",aliases:[],points:85},
+  {a:"Third man",aliases:[],points:60},
+  {a:"Cover",aliases:["covers"],points:30},
+  {a:"Mid-on",aliases:["mid on"],points:15},
+  {a:"Slip",aliases:["first slip"],points:10}
+ ]}
+];
+let round=0,score=0,used=[],locked=false;
+const $=id=>document.getElementById(id);
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function render(){
+ const q=QUESTIONS[round];$("round").textContent=`${round+1} / 7`;$("score").textContent=score;
+ $("category").textContent=q.category;$("question").textContent=q.q;
+ $("answer").value="";$("answer").disabled=false;$("submit").disabled=false;
+ $("feedback").className="feedback hidden";$("next").classList.add("hidden");locked=false;$("answer").focus();
+}
+function submit(){
+ if(locked)return;const value=norm($("answer").value);if(!value){$("answer").focus();return}
+ const q=QUESTIONS[round];const match=q.answers.find(x=>[x.a,...x.aliases].some(a=>norm(a)===value));
+ const fb=$("feedback");fb.classList.remove("hidden");
+ if(!match){fb.className="feedback bad";fb.innerHTML="<strong>WIDE! TRY AGAIN.</strong><p>That isn't in the accepted answers. Check the spelling or try another answer.</p>";return}
+ if(used.includes(norm(match.a))){fb.className="feedback bad";fb.innerHTML="<strong>Already played!</strong><p>Give us a different answer.</p>";return}
+ used.push(norm(match.a));score+=match.points;locked=true;$("answer").disabled=true;$("submit").disabled=true;
+ const tier=TIERS.find(t=>t.points===match.points).name;
+ fb.className="feedback good";fb.innerHTML=`<strong>${match.points} RUNS — ${tier.toUpperCase()}</strong><p>Accepted answer: ${match.a}</p>`;
+ $("score").textContent=score;$("next").textContent=round===6?"See final score →":"Next question →";$("next").classList.remove("hidden");
+}
+function next(){
+ if(round<6){round++;used=[];render()}else{
+ $("category").textContent="Innings complete";$("question").textContent=`You scored ${score} out of 700.`;
+ $("answer").classList.add("hidden");$("submit").classList.add("hidden");$("feedback").className="feedback good";
+ $("feedback").innerHTML=`<strong>${score>=600?"OUT OF THE PARK!":score>=400?"A SOLID INNINGS":score>=200?"MIDDLE ORDER CONTRIBUTION":"BACK TO THE NETS"}</strong><p>${score===700?"CENTURY! Seven perfect answers.":"Your Crickrillion score is "+score+"/700."}</p>`;
+ $("next").textContent="Play again";$("next").onclick=()=>location.reload();
+ }}
+$("submit").addEventListener("click",submit);$("next").addEventListener("click",next);
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit()});
+$("tiers").innerHTML=TIERS.map(t=>`<div class="tier"><b>${t.points}</b><span>${t.name}</span></div>`).join("");
+render();
+</script>
+</body></html>
